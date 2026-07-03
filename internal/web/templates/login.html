@@ -1,0 +1,21 @@
+{{define "login.html"}}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSH Proxy - 登录</title>{{template "style"}}</head>
+<body>
+<div class="main">
+<div class="login-box card">
+    <div class="card-header"><span>SSH Proxy Manager</span></div>
+    <div class="card-body">
+        {{if .Error}}<div class="error">{{.Error}}</div>{{end}}
+        <form method="POST">
+            <input type="text" name="username" placeholder="用户名" required autofocus>
+            <input type="password" name="password" placeholder="密码" required>
+            <button type="submit">登录</button>
+        </form>
+    </div>
+</div>
+</div>
+</body></html>
+{{end}}

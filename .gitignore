@@ -1,0 +1,22 @@
+# 二进制文件
+*.exe
+*.exe~
+
+# 主机密钥（自动生成，不应提交）
+host_key
+
+# 实际配置文件（含密码）
+config.yaml
+
+# Go
+go.sum
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

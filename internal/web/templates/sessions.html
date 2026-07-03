@@ -1,0 +1,21 @@
+{{define "sessions.html"}}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSH Proxy - 会话列表</title>{{template "style"}}</head>
+<body>
+{{template "nav" .}}
+<div class="main">
+<div class="card">
+    <div class="card-header"><span>SSH 会话列表</span><span class="refresh-info" id="refresh-info"></span></div>
+    <div class="card-body" style="padding:0"><table>
+        <thead><tr><th>会话ID</th><th>客户端地址</th><th>客户端用户</th><th>目标后端</th><th>目标用户</th><th>状态</th><th>入站</th><th>出站</th><th>命令</th><th>已拦截</th><th>开始时间</th></tr></thead>
+        <tbody id="session-tbody"><tr><td colspan="11" class="empty-state">加载中...</td></tr></tbody>
+    </table></div>
+</div>
+</div>
+<script>
+async function refresh(){try{const r=await fetch('/api/sessions');const s=await r.json();const tb=document.getElementById('session-tbody');document.getElementById('refresh-info').textContent='已刷新: '+new Date().toLocaleTimeString();if(!s||s.length===0){tb.innerHTML='<tr><td colspan="11" class="empty-state">暂无会话</td></tr>';return}tb.innerHTML=s.map(x=>`<tr><td><code>${x.id}</code></td><td>${x.client_addr}</td><td>${x.client_user}</td><td>${x.backend_host}</td><td>${x.target_user}</td><td><span class="badge badge-${x.state}">${x.state}</span></td><td>${x.bytes_in}</td><td>${x.bytes_out}</td><td>${x.commands}</td><td>${x.blocked}</td><td>${x.start_time}</td></tr>`).join('')}catch(e){}}refresh();setInterval(refresh,3000);
+</script>
+</body></html>
+{{end}}

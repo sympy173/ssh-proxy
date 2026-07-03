@@ -1,0 +1,50 @@
+{{define "backends.html"}}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSH Proxy - 后端配置</title>{{template "style"}}</head>
+<body>
+{{template "nav" .}}
+<div class="main">
+
+<div class="card">
+    <div class="card-header"><span>后端服务器列表</span><span class="refresh-info">共 {{len .Backends}} 台</span></div>
+    <div class="card-body" style="padding:0"><table>
+        <thead><tr><th>名称</th><th>地址</th><th>端口</th><th>用户</th><th>认证方式</th></tr></thead>
+        <tbody>
+            {{if .Backends}}
+            {{range .Backends}}
+            <tr><td><strong>{{.Name}}</strong></td><td>{{.Host}}</td><td>{{.Port}}</td><td>{{.User}}</td><td><code>{{.AuthType}}</code></td></tr>
+            {{end}}
+            {{else}}
+            <tr><td colspan="5" class="empty-state">未配置后端服务器</td></tr>
+            {{end}}
+        </tbody>
+    </table></div>
+</div>
+
+<div class="card">
+    <div class="card-header"><span>过滤规则列表</span><span class="refresh-info">共 {{len .Rules}} 条</span></div>
+    <div class="card-body" style="padding:0"><table>
+        <thead><tr><th>规则名称</th><th>正则表达式</th><th>动作</th><th>说明</th><th>状态</th></tr></thead>
+        <tbody>
+            {{if .Rules}}
+            {{range .Rules}}
+            <tr>
+                <td><strong>{{.Name}}</strong></td>
+                <td><code>{{.Pattern}}</code></td>
+                <td><span class="badge badge-{{.Action}}">{{.Action}}</span></td>
+                <td>{{.Description}}</td>
+                <td>{{if .Enabled}}<span class="badge badge-active">启用</span>{{else}}<span class="badge badge-closed">禁用</span>{{end}}</td>
+            </tr>
+            {{end}}
+            {{else}}
+            <tr><td colspan="5" class="empty-state">未配置过滤规则</td></tr>
+            {{end}}
+        </tbody>
+    </table></div>
+</div>
+
+</div>
+</body></html>
+{{end}}

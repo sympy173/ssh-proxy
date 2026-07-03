@@ -1,0 +1,37 @@
+{{define "dashboard.html"}}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSH Proxy - 仪表盘</title>{{template "style"}}</head>
+<body>
+{{template "nav" .}}
+<div class="main">
+<div class="stats-grid">
+    <div class="stat-card"><div class="value">{{.active_sessions}}</div><div class="label">活跃会话</div></div>
+    <div class="stat-card"><div class="value">{{.total_sessions}}</div><div class="label">总会话</div></div>
+    <div class="stat-card green"><div class="value">{{.total_commands}}</div><div class="label">已记录命令</div></div>
+    <div class="stat-card red"><div class="value">{{.blocked_commands}}</div><div class="label">已拦截命令</div></div>
+    <div class="stat-card"><div class="value">{{formatBytes .total_bytes_in}}</div><div class="label">入站流量</div></div>
+    <div class="stat-card"><div class="value">{{formatBytes .total_bytes_out}}</div><div class="label">出站流量</div></div>
+</div>
+<div class="card">
+    <div class="card-header"><span>代理信息</span></div>
+    <div class="card-body"><table>
+        <tr><td style="width:150px;color:#888">监听地址</td><td><code>{{.listen_addr}}</code></td></tr>
+        <tr><td style="width:150px;color:#888">版本</td><td>{{.proxy_version}}</td></tr>
+        <tr><td style="width:150px;color:#888">命令日志数</td><td>{{.command_log_count}}</td></tr>
+    </table></div>
+</div>
+<div class="card">
+    <div class="card-header"><span>活跃会话</span><a href="/sessions" style="font-size:13px;color:#667eea;text-decoration:none">查看全部 →</a></div>
+    <div class="card-body" style="padding:0"><table>
+        <thead><tr><th>会话ID</th><th>客户端</th><th>后端</th><th>状态</th><th>命令数</th></tr></thead>
+        <tbody id="active-tbody"><tr><td colspan="5" class="empty-state">加载中...</td></tr></tbody>
+    </table></div>
+</div>
+</div>
+<script>
+async function refresh(){try{const r=await fetch('/api/sessions');const s=await r.json();const tb=document.getElementById('active-tbody');if(!s||s.length===0){tb.innerHTML='<tr><td colspan="5" class="empty-state">暂无活跃会话</td></tr>';return}tb.innerHTML=s.filter(x=>x.state==='active').slice(0,10).map(x=>`<tr><td><code>${x.id}</code></td><td>${x.client_user}@${x.client_addr}</td><td>${x.backend_host}</td><td><span class="badge badge-${x.state}">${x.state}</span></td><td>${x.commands} (${x.blocked} blocked)</td></tr>`).join('')}catch(e){}}refresh();setInterval(refresh,5000);
+</script>
+</body></html>
+{{end}}

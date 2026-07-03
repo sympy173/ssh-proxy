@@ -1,0 +1,21 @@
+{{define "audit.html"}}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSH Proxy - 命令审计</title>{{template "style"}}</head>
+<body>
+{{template "nav" .}}
+<div class="main">
+<div class="card">
+    <div class="card-header"><span>命令审计日志</span><span class="refresh-info" id="refresh-info"></span></div>
+    <div class="card-body" style="padding:0"><table>
+        <thead><tr><th>时间</th><th>会话ID</th><th>用户</th><th>后端</th><th>命令</th><th>动作</th><th>规则</th></tr></thead>
+        <tbody id="audit-tbody"><tr><td colspan="7" class="empty-state">加载中...</td></tr></tbody>
+    </table></div>
+</div>
+</div>
+<script>
+async function refresh(){try{const r=await fetch('/api/audit');const logs=await r.json();const tb=document.getElementById('audit-tbody');document.getElementById('refresh-info').textContent='已刷新: '+new Date().toLocaleTimeString();if(!logs||logs.length===0){tb.innerHTML='<tr><td colspan="7" class="empty-state">暂无命令记录</td></tr>';return}tb.innerHTML=logs.reverse().map(l=>`<tr><td>${l.time}</td><td><code>${l.session_id}</code></td><td>${l.user}</td><td>${l.backend}</td><td><code>${l.command}</code></td><td><span class="badge badge-${l.action}">${l.action}</span></td><td>${l.rule||'-'}</td></tr>`).join('')}catch(e){}}refresh();setInterval(refresh,5000);
+</script>
+</body></html>
+{{end}}

@@ -1,0 +1,88 @@
+# SSH Proxy 配置文件示例
+# 代理监听地址（客户端连接此地址）
+listen_addr: ":2222"
+
+# SSH 主机私钥文件（不存在时自动生成 RSA 2048）
+host_key_file: "host_key"
+
+# 代理自身认证（客户端连接代理时需要认证）
+proxy_auth:
+  password: "proxy-password-change-me"
+  # key_path: "proxy_user_key"  # 也可使用公钥认证
+
+# 后端 SSH 服务器列表
+backends:
+  - name: "web-server"
+    host: "192.168.1.10"
+    port: 22
+    user: "root"
+    auth_type: "password"
+    password: "server-password"
+
+  - name: "db-server"
+    host: "192.168.1.20"
+    port: 22
+    user: "admin"
+    auth_type: "publickey"
+    key_path: "keys/db_server_key"
+
+  - name: "k8s-node"
+    host: "10.0.0.50"
+    port: 22
+    user: "deploy"
+    auth_type: "rpc"  # 通过 RPC 从第三方系统获取凭据
+
+# 命令过滤规则
+filter_rules:
+  - name: "block-rm-root"
+    pattern: "^\\s*rm\\s+-rf\\s+/"
+    action: "deny"
+    description: "禁止 rm -rf / 危险操作"
+    enabled: true
+
+  - name: "block-shutdown"
+    pattern: "(shutdown|reboot|halt|poweroff)"
+    action: "deny"
+    description: "禁止关机/重启命令"
+    enabled: true
+
+  - name: "warn-iptables"
+    pattern: "iptables\\s+-F"
+    action: "warn"
+    description: "清空防火墙规则时告警"
+    enabled: true
+
+  - name: "block-mkfs"
+    pattern: "mkfs\\..*"
+    action: "deny"
+    description: "禁止格式化文件系统"
+    enabled: true
+
+  - name: "warn-drop-table"
+    pattern: "(?i)DROP\\s+TABLE"
+    action: "warn"
+    description: "删除数据库表时告警"
+    enabled: true
+
+  - name: "block-chmod-777"
+    pattern: "chmod\\s+777"
+    action: "deny"
+    description: "禁止 chmod 777"
+    enabled: true
+
+# Web 管理界面配置
+web_ui:
+  enabled: true
+  listen_addr: ":8080"
+  username: "admin"
+  password: "admin123"
+
+# RPC 服务配置
+rpc:
+  enabled: true
+  listen_addr: ":9090"
+
+# 日志配置
+log:
+  level: "info"  # debug, info, warn, error
+  file: ""       # 留空输出到 stdout
